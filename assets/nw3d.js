@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+let THREE;
 let renderer,scene,camera,root,raf,drag=null,angle=.72,tilt=.92,distance=35,active=false;
 const mat=(color,metalness=.35,roughness=.32,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive:color,emissiveIntensity:emissive});
 const addBox=(g,m,x,y,z,w,h,d)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
@@ -44,4 +44,22 @@ function resize(){if(!renderer)return;const w=innerWidth,h=innerHeight;renderer.
 function frame(){if(!active)return;raf=requestAnimationFrame(frame);const t=performance.now()*.001;root.children.forEach(g=>g.traverse(o=>{if(o.userData.pulse)o.scale.setScalar(.85+.2*Math.sin(t*2.5));}));renderer.render(scene,camera);}
 function setView(on){active=on;const el=document.querySelector('#nw3d');const old=document.querySelector('#game');if(el)el.style.display=on?'block':'none';if(old)old.style.display=on?'none':'block';if(on){if(!renderer){scene=new THREE.Scene();scene.background=new THREE.Color('#071522');scene.fog=new THREE.Fog('#071522',30,70);camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);renderer=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root=new THREE.Group();scene.add(root);scene.add(new THREE.HemisphereLight('#b9edff','#172b42',2));const key=new THREE.DirectionalLight('#fff1d0',3);key.position.set(-12,24,10);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.PointLight('#36bde9',45,35);rim.position.set(10,9,-10);scene.add(rim);camera.position.set(23,24,27);camera.lookAt(0,2,0);el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;angle-=(e.clientX-drag.x)*.008;tilt=Math.max(.35,Math.min(1.35,tilt+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};camera.position.set(Math.sin(angle)*distance,Math.sin(tilt)*distance,Math.cos(angle)*distance);camera.lookAt(0,2,0)});el.addEventListener('pointerup',()=>drag=null);el.addEventListener('wheel',e=>{distance=Math.max(17,Math.min(55,distance+e.deltaY*.025));camera.position.set(Math.sin(angle)*distance,Math.sin(tilt)*distance,Math.cos(angle)*distance);camera.lookAt(0,2,0)},{passive:true});window.addEventListener('resize',resize);}
  build();resize();camera.position.set(Math.sin(angle)*distance,Math.sin(tilt)*distance,Math.cos(angle)*distance);camera.lookAt(0,2,0);frame();}else{cancelAnimationFrame(raf);}}
-window.addEventListener('load',()=>{const b=document.querySelector('#nw3dToggle');if(b)b.addEventListener('click',()=>{const on=document.querySelector('#nw3d')?.style.display!=='block';setView(on);b.textContent=on?'2D VIEW':'3D VIEW';});});
+async function boot3D(){
+ const b=document.querySelector('#nw3dToggle');
+ if(!b)return;
+ try{
+  try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');}
+  catch(first){THREE=await import('https://unpkg.com/three@0.170.0/build/three.module.js');}
+  b.disabled=false;
+  b.addEventListener('click',()=>{
+   const on=document.querySelector('#nw3d')?.style.display!=='block';
+   try{setView(on);b.textContent=on?'2D VIEW':'3D VIEW';}
+   catch(err){console.error('NEW WORLD 3D failed:',err);b.textContent='3D UNAVAILABLE';const n=document.querySelector('#notice');if(n)n.textContent='3D could not start on this device. Try refreshing or use 2D VIEW.';}
+  });
+ }catch(err){
+  console.error('NEW WORLD could not load its 3D engine:',err);
+  b.textContent='3D RETRY';const n=document.querySelector('#notice');if(n)n.textContent='3D engine could not load. Check connection, then tap 3D RETRY.';
+  b.addEventListener('click',()=>location.reload());
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot3D,{once:true});else boot3D();
