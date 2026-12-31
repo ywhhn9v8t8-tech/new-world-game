@@ -48,8 +48,7 @@ async function boot3D(){
  const b=document.querySelector('#nw3dToggle');
  if(!b)return;
  try{
-  try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');}
-  catch(first){THREE=await import('https://unpkg.com/three@0.170.0/build/three.module.js');}
+  THREE=await import('./three.module.js');
   b.disabled=false;
   b.addEventListener('click',()=>{
    const on=document.querySelector('#nw3d')?.style.display!=='block';
