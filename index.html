@@ -140,6 +140,51 @@ function drawBuildingArt(o,cx,cy,w,d,h){
  } else if(o.type==='Mine'){
   x.fillStyle='#384956';x.fillRect(cx-w*.32,cy-h*.43,w*.64,h*.43);x.fillStyle='#d0a45e';x.beginPath();x.moveTo(cx-w*.34,cy-h*.43);x.lineTo(cx,cy-h*.92);x.lineTo(cx+w*.34,cy-h*.43);x.closePath();x.fill();x.fillStyle='#172b38';x.beginPath();x.moveTo(cx-w*.13,cy-h*.43);x.lineTo(cx,cy-h*.67);x.lineTo(cx+w*.13,cy-h*.43);x.closePath();x.fill();x.strokeStyle='#f4d18e';x.lineWidth=Math.max(1,z*.04);x.beginPath();x.moveTo(cx-w*.22,cy-h*.12);x.lineTo(cx-w*.22,cy-h*.36);x.lineTo(cx+w*.22,cy-h*.36);x.lineTo(cx+w*.22,cy-h*.12);x.stroke();
  }
+ /* BUILDING SIGNATURE PASS: raised roof structures, facade ribs and live machinery */
+ x.shadowBlur=0;
+ if(o.type==='Core'){
+  x.strokeStyle='#a9f6ff';x.lineWidth=Math.max(1,z*.035);
+  for(let side of [-1,1]){x.beginPath();x.moveTo(cx+side*w*.29,cy-h*.12);x.lineTo(cx+side*w*.29,cy-h*.76);x.lineTo(cx+side*w*.19,cy-h*.88);x.stroke()}
+  x.fillStyle='#d8ffff';x.globalAlpha=.85;x.fillRect(cx-w*.045,cy-h*.78,w*.09,h*.035);x.globalAlpha=1;
+  x.strokeStyle='#62eaff';x.lineWidth=Math.max(1,z*.025);x.beginPath();x.ellipse(cx,cy-h*.48,w*.31,d*.14,0,0,Math.PI*2);x.stroke();
+ }else if(o.type==='Factory'||o.type==='Industry'){
+  /* layered roof gantry and animated exhaust */
+  x.fillStyle='#314b5b';x.fillRect(cx-w*.3,cy-h*.79,w*.6,Math.max(2,h*.055));
+  x.strokeStyle='#8beaff';x.lineWidth=Math.max(1,z*.025);
+  for(let i=0;i<4;i++){let px=cx-w*.25+i*w*.16;x.beginPath();x.moveTo(px,cy-h*.12);x.lineTo(px,cy-h*.66);x.stroke();x.fillStyle='#ffcf79';x.fillRect(px-z*.045,cy-h*.72,z*.09,z*.07)}
+  for(let i=0;i<2;i++){let px=cx+(i?1:-1)*w*.23, phase=(t*1.7+i*2)%1;x.globalAlpha=.28*(1-phase);x.fillStyle='#d8f3fa';x.beginPath();x.arc(px,cy-h*(1.12+phase*.34),z*(.08+phase*.07),0,Math.PI*2);x.fill();}x.globalAlpha=1;
+  if(o.n&&o.n.toLowerCase().includes('steel')){x.fillStyle='#f5bd69';x.fillRect(cx-w*.1,cy-h*.88,w*.2,h*.09);x.fillStyle='#ffebae';x.fillRect(cx-w*.045,cy-h*.9,w*.09,h*.035)}
+ }else if(o.type==='Power'){
+  /* reactor containment ribs and pulsing core */
+  const pulse=.72+.28*Math.sin(t*2.4);
+  x.strokeStyle='#6deaff';x.lineWidth=Math.max(1,z*.035);x.globalAlpha=.65;
+  for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(cx+i*w*.075,cy-h*.28);x.lineTo(cx+i*w*.11,cy-h*.48);x.stroke()}
+  x.globalAlpha=pulse;x.shadowColor='#70eaff';x.shadowBlur=z*.3;x.fillStyle='#c9ffff';x.beginPath();x.arc(cx,cy-h*.53,Math.max(2,z*.075),0,Math.PI*2);x.fill();x.globalAlpha=1;x.shadowBlur=0;
+  x.strokeStyle='#b2f8ff';x.lineWidth=Math.max(1,z*.025);x.beginPath();x.arc(cx,cy-h*.49,w*.27,Math.PI*1.08,Math.PI*1.92);x.stroke();
+ }else if(o.type==='Food'){
+  /* glasshouse roof ribs and grow-light strips */
+  x.strokeStyle='#9dffd0';x.lineWidth=Math.max(1,z*.028);x.globalAlpha=.8;
+  for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(cx+i*w*.105,cy-h*.2);x.quadraticCurveTo(cx+i*w*.12,cy-h*.65,cx+i*w*.07,cy-h*.75);x.stroke()}
+  x.strokeStyle='#d0ffe0';x.beginPath();x.moveTo(cx-w*.27,cy-h*.35);x.lineTo(cx+w*.27,cy-h*.35);x.stroke();x.globalAlpha=1;
+  for(let i=0;i<3;i++){let px=cx+(i-1)*w*.17;x.fillStyle='#c2ff9c';x.shadowColor='#8bffbd';x.shadowBlur=z*.12;x.fillRect(px-z*.035,cy-h*.58,z*.07,Math.max(2,h*.025))}x.shadowBlur=0;
+ }else if(o.type==='Medical'){
+  /* rooftop landing pad and medical beacon */
+  x.strokeStyle='#e5ffff';x.lineWidth=Math.max(1,z*.035);x.beginPath();x.ellipse(cx,cy-h*.78,w*.2,d*.1,0,0,Math.PI*2);x.stroke();
+  x.fillStyle='#e64d70';x.fillRect(cx-z*.025,cy-h*.84,z*.05,h*.12);
+  x.globalAlpha=.45+.35*Math.sin(t*3);x.fillStyle='#ff7793';x.shadowColor='#ff6688';x.shadowBlur=z*.2;x.beginPath();x.arc(cx,cy-h*.98,Math.max(2,z*.055),0,Math.PI*2);x.fill();x.globalAlpha=1;x.shadowBlur=0;
+ }else if(o.type==='Research'){
+  /* holographic orbital instrument */
+  x.strokeStyle='#c7baff';x.lineWidth=Math.max(1,z*.03);x.globalAlpha=.75;
+  x.beginPath();x.ellipse(cx,cy-h*.88,w*.36,d*.14,Math.sin(t*.5)*.12,0,Math.PI*2);x.stroke();
+  x.beginPath();x.ellipse(cx,cy-h*.88,w*.22,d*.22,-.5,0,Math.PI*2);x.stroke();
+  x.fillStyle='#e3d8ff';x.shadowColor='#b9a2ff';x.shadowBlur=z*.2;x.beginPath();x.arc(cx+Math.sin(t)*w*.18,cy-h*.88+Math.cos(t)*d*.08,Math.max(2,z*.045),0,Math.PI*2);x.fill();x.globalAlpha=1;x.shadowBlur=0;
+ }else if(o.type==='Mine'){
+  /* reinforced mine mouth, gantry and warning lamps */
+  x.fillStyle='#172c3a';x.fillRect(cx-w*.19,cy-h*.38,w*.38,h*.27);
+  x.strokeStyle='#e8c27e';x.lineWidth=Math.max(1,z*.035);x.beginPath();x.moveTo(cx-w*.27,cy-h*.4);x.lineTo(cx-w*.27,cy-h*.78);x.lineTo(cx+w*.27,cy-h*.78);x.lineTo(cx+w*.27,cy-h*.4);x.stroke();
+  x.beginPath();x.moveTo(cx,cy-h*.78);x.lineTo(cx,cy-h*.94);x.moveTo(cx-w*.18,cy-h*.94);x.lineTo(cx+w*.18,cy-h*.94);x.stroke();
+  x.fillStyle='#ffce70';for(let i=-1;i<=1;i++)x.fillRect(cx+i*w*.17-z*.035,cy-h*.7,z*.07,z*.045);
+ }
  x.restore();
 }
 function drawCityRoads(){const z=WORLD_UNIT*zoom,t=performance.now()/1000;const routes=[[[-12,0],[-8,0],[-4,0],[0,0],[4,0],[8,0],[12,0]],[[-7,-10],[-4,-6],[0,-3],[4,0],[8,5],[10,9]],[[-10,7],[-6,5],[-2,4],[2,4],[6,5],[10,7]],[[0,-10],[0,-6],[0,-2],[0,2],[0,6],[0,10]]];x.save();for(const route of routes){x.beginPath();route.forEach(([a,b],i)=>{const p=iso(a,b);i?x.lineTo(...p):x.moveTo(...p)});x.strokeStyle='#071a27';x.lineWidth=z*(.34+(nwOps.roadRank||0)*.045);x.lineCap='round';x.lineJoin='round';x.stroke();x.strokeStyle=(nwOps.roadRank||0)>0?'#48b8c9':'#24586a';x.lineWidth=Math.max(1,z*.055);x.setLineDash([z*.18,z*.18]);x.stroke();x.setLineDash([])}for(let i=0;i<4;i++){const route=routes[i],phase=(t*.075+i*.23)%1,seg=phase*(route.length-1),j=Math.min(route.length-2,Math.floor(seg)),f=seg-j,a=route[j][0]*(1-f)+route[j+1][0]*f,b=route[j][1]*(1-f)+route[j+1][1]*f,[px,py]=iso(a,b);x.shadowColor=i%2?'#ffbd6e':'#69eaff';x.shadowBlur=8;x.fillStyle=i%2?'#ffc16e':'#8ceeff';x.beginPath();x.ellipse(px,py,Math.max(2,z*.09),Math.max(1,z*.045),-.3,0,Math.PI*2);x.fill()}x.shadowBlur=0;if((nwOps.perimeterRank||0)>0){const ring=[[-12,-10],[12,-10],[12,10],[-12,10],[-12,-10]].map(p=>iso(...p));x.beginPath();ring.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='#83d8e8';x.lineWidth=Math.max(2,z*.12);x.shadowColor='#54d9f5';x.shadowBlur=10;x.stroke();for(let i=0;i<4;i++){const p=ring[i];x.fillStyle='#d2faff';x.fillRect(p[0]-z*.12,p[1]-z*.12,z*.24,z*.24)}}x.restore()}
